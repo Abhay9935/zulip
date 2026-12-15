@@ -6,31 +6,39 @@ import {page_params} from "./page_params.ts";
 import * as popover_menus from "./popover_menus.ts";
 import {current_user} from "./state_data.ts";
 import {parse_html} from "./ui_util.ts";
+import * as util from "./util.ts";
 
 export function initialize(): void {
-    popover_menus.register_popover_menu("#help-menu", {
-        ...popover_menus.navbar_tippy_options,
-        onMount(instance) {
-            popover_menus.popover_instances.help_menu = instance;
+    popover_menus.register_popover_menu(
+        "#help-menu",
+        {
+            ...popover_menus.navbar_tippy_options,
+            onMount(instance) {
+                popover_menus.popover_instances.help_menu = instance;
+            },
+            onShow(instance) {
+                instance.setContent(
+                    parse_html(
+                        render_navbar_help_menu({
+                            corporate_enabled: page_params.corporate_enabled,
+                            is_owner: current_user.is_owner,
+                            is_admin: current_user.is_admin,
+                        }),
+                    ),
+                );
+                $("#help-menu").addClass("active-navbar-menu");
+            },
+            onHidden(instance) {
+                instance.destroy();
+                popover_menus.popover_instances.help_menu = null;
+                $("#help-menu").removeClass("active-navbar-menu");
+            },
         },
-        onShow(instance) {
-            instance.setContent(
-                parse_html(
-                    render_navbar_help_menu({
-                        corporate_enabled: page_params.corporate_enabled,
-                        is_owner: current_user.is_owner,
-                        is_admin: current_user.is_admin,
-                    }),
-                ),
-            );
-            $("#help-menu").addClass("active-navbar-menu");
+        {
+            get_focus_return_element: (reference) =>
+                util.the($(reference).children(".header-button")),
         },
-        onHidden(instance) {
-            instance.destroy();
-            popover_menus.popover_instances.help_menu = null;
-            $("#help-menu").removeClass("active-navbar-menu");
-        },
-    });
+    );
 }
 
 export function toggle(): void {

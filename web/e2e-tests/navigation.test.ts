@@ -201,8 +201,27 @@ async function test_reload_hash(page: Page): Promise<void> {
     assert.strictEqual(hash, initial_hash, "Hash not preserved.");
 }
 
+async function test_help_menu_restores_focus(page: Page): Promise<void> {
+    const help_button = "#help-menu .header-button";
+    const help_menu = "#help-menu-dropdown";
+    await page.focus(help_button);
+    await page.keyboard.press("Enter");
+    await page.waitForSelector(help_menu, {visible: true});
+    await page.keyboard.press("ArrowDown");
+    await page.waitForSelector(`${help_menu} .popover-menu-link:focus`);
+
+    await page.keyboard.press("Escape");
+    await page.waitForSelector(help_menu, {hidden: true});
+    await page.waitForSelector(`${help_button}:focus`);
+
+    await page.keyboard.press("Tab");
+    await page.waitForSelector("#settings-dropdown:focus");
+}
+
 async function navigation_tests(page: Page): Promise<void> {
     await common.log_in(page);
+
+    await test_help_menu_restores_focus(page);
 
     await navigate_to_settings(page);
 
