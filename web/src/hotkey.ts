@@ -456,7 +456,12 @@ function process_escape_key(e: JQuery.KeyDownEvent): boolean {
     }
 
     if (popovers.any_active()) {
+        const focus_was_in_help_menu =
+            popover_menus.popover_instances.help_menu?.popper.contains(e.target);
         popovers.hide_all();
+        if (focus_was_in_help_menu) {
+            $("#help-menu .header-button").trigger("focus");
+        }
         return true;
     }
 
